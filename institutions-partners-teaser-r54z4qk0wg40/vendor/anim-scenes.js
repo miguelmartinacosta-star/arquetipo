@@ -1,4 +1,7 @@
-/* Scenes — live WebGL backgrounds that replace the old 3D renders. Same family as anim-stormeye.js and anim-network.js:
+/* web-deck copy, patched 2026-12-11 (mobile-safe): when window.DECK_LITE is set (phones, touch), an instance releases its WebGL
+   context as soon as its slide is off (WEBGL_lose_context + a fresh canvas) and rebuilds it when the slide comes back, so the deck
+   never holds more than one context. Desktop: no change.
+   Scenes — live WebGL backgrounds that replace the old 3D renders. Same family as anim-stormeye.js and anim-network.js:
    ink points at low alpha, cobalt only for what is active, hex perimeters, packets. House HUD: mono read-outs in cobalt
    corner brackets (top-right, at most one small counter), hex markers with short horizontal leaders, never pin lines.
    Each preset has its own motion: lwm = graph edges that grow and retract on the rewind timeline · ownai = perimeter and
@@ -24,7 +27,7 @@
 'use strict';
 var D=document,W=window;
 var ELS=[].slice.call(D.querySelectorAll('[data-scene]'));if(!ELS.length)return;
-var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,LITE=!!W.DECK_LITE;
 var CS=getComputedStyle(D.documentElement);
 function tok(n,f){var v=(CS.getPropertyValue(n)||'').trim();return v||f}
 function hex(h){h=h.replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');var n=parseInt(h,16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
@@ -414,15 +417,19 @@ Inst.prototype.init=function(){if(this.ok)return true;if(this.dead)return false;
   this.S=this.pre.init(this);
  }catch(e){if(W.console)console.error('[scenes]',e);this.fail();return false}
  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.clearColor(C_BG[0],C_BG[1],C_BG[2],1);
- this.cv.addEventListener('webglcontextlost',function(e){e.preventDefault();self.fail()});
+ this.cv.addEventListener('webglcontextlost',function(e){e.preventDefault();if(e.target===self.cv)self.fail()});
  this.ok=true;return true};
 Inst.prototype.resize=function(){var w=this.el.clientWidth,h=this.el.clientHeight;if(!w||!h)return false;var dpr=Math.min(2,W.devicePixelRatio||1),bw=Math.round(w*dpr),bh=Math.round(h*dpr);
  if(bw===this.cv.width&&bh===this.cv.height&&w===this.w&&h===this.h)return true;this.w=w;this.h=h;this.DPR=dpr;this.cv.width=this.ov.width=bw;this.cv.height=this.ov.height=bh;this.gl.viewport(0,0,bw,bh);return true};
 Inst.prototype.update=function(){if(this.dead)return;var act=this.vis&&this.on&&!D.hidden,k=ACT.indexOf(this);
- if(!act){if(k>=0)ACT.splice(k,1);return}
+ if(!act){if(k>=0)ACT.splice(k,1);if(LITE)this.release();return}
  if(!this.init())return;
  if(RM){this.render(0);return}  /* reduced motion: one still frame */
  if(k<0){ACT.push(this);kick()}};
+/* LITE: give the context back while the slide is off; init() builds a new one on a fresh canvas when it returns */
+Inst.prototype.release=function(){if(!this.ok)return;var gl=this.gl,x=gl.getExtension('WEBGL_lose_context'),old=this.cv,nc=D.createElement('canvas');
+ this.ok=false;this.gl=null;this.S=null;this.PG=null;this.w=this.h=0;nc.className='scn-gl';old.parentNode.replaceChild(nc,old);this.cv=nc;
+ if(x)x.loseContext();old.width=old.height=1};
 Inst.prototype.render=function(dt){if(!this.resize())return;var gl=this.gl,g=this.ctx;
  this.T+=dt;this.age+=dt;this.fade=RM?1:.6+.4*ss(0,.7,this.age);
  gl.clear(gl.COLOR_BUFFER_BIT);this.NS=0;this.boxes=[];

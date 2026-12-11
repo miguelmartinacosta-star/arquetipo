@@ -7,7 +7,11 @@
    map = anim-network.js · lwm, coding, base = anim-scenes.js (lwm, edge, ownai) · close = anim-eye.js.
    Keyboard / presenter clicker: ↓ → PageDown Space go to the next «build stop», ↑ ← PageUp go back,
    Home/End jump to the ends. Stops are the moments where a slide build is complete.
-   ?pdf  = capture mode for tools/build-pdf.mjs: no chrome, no transitions, scene 6 laid out as a composed set. */
+   ?pdf  = capture mode for tools/build-pdf.mjs: no chrome, no transitions, scene 6 laid out as a composed set.
+   LITE (phones and touch screens: width ≤ 820 px or a coarse pointer) — mobile-safe, 11-Dec, after the partners teaser crashed an iPhone on
+   scenes 4–5: every .jpg/.mp4 under media/ and print/assets/ is taken from the light set m/<same path> (images ≤ 1200 px, 720p video
+   under 2 MB, built from the originals); a video gets its src only while its scene is on screen and gives it back (src removed) when it
+   leaves; the house WebGL scenes read window.DECK_LITE and release their context off screen, so at most one is alive. Desktop: unchanged. */
 (function(){
 'use strict';
 var D=document,W=window,K=W.DECK;if(!K)return;
@@ -18,6 +22,8 @@ K.scenes=K.scenes.filter(function(s){return!s.only||s.only===VAR});D.documentEle
 var PDF=/[?&]pdf\b/.test(location.search);
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var MOB=function(){return W.innerWidth<768};
+var LITE=W.DECK_LITE=!PDF&&(W.innerWidth<=820||matchMedia('(pointer: coarse)').matches);
+if(LITE)D.documentElement.classList.add('lite');
 if(RM)D.documentElement.classList.add('rm');
 if(PDF)D.documentElement.classList.add('pdf');
 D.documentElement.lang=K.meta.lang||'en';
@@ -32,7 +38,10 @@ function on(el,v){if(el&&el.classList.contains('on')!==!!v)el.classList.toggle('
 var L=K.meta.labels||{};
 /* a moving application screen: a muted, looping video (poster first); in ?pdf the poster as a still */
 function mov(s,cls,once){if(PDF||!s.video)return'<img'+(cls?' class="'+cls+'"':'')+' src="'+esc(s.video?(s.pdfPoster||s.still||s.poster):s.shot)+'" alt="'+esc(s.shotAlt||'')+'" decoding="async">';
- return'<video'+(cls?' class="'+cls+'"':'')+' src="'+esc(s.video)+'" poster="'+esc(s.poster)+'" muted'+(once?'':' loop')+' playsinline preload="auto" aria-label="'+esc(s.shotAlt||'')+'"></video>'}
+ return'<video'+(cls?' class="'+cls+'"':'')+(LITE?' data-src="':' src="')+esc(s.video)+'" poster="'+esc(s.poster)+'" muted'+(once?'':' loop')+' playsinline preload="'+(LITE?'none':'auto')+'" aria-label="'+esc(s.shotAlt||'')+'"></video>'}
+/* LITE: the light media set lives at m/<same path> */
+function lite(h){return LITE?h.replace(/\b(src|data-src|poster|data-eos-poster)="((?:media|print\/assets)\/[^"]+?\.(?:jpe?g|mp4))"/g,'$1="m/$2"')
+ .replace(/<img([^>]*?) src="(m\/[^"]+)"/g,'<img$1 data-src="$2"'):h} /* LITE images wait in data-src: only the scene on screen and its neighbours hold them (warm) */
 
 /* ---------- templates ---------- */
 var T={
@@ -152,7 +161,7 @@ all.forEach(function(s,i){
  if(s.vh)el.style.height=s.vh+'vh';
  if(s.kind==='map'){el.classList.add('snet');el.setAttribute('data-snet','');el.setAttribute('data-snet-from','0.3')}
  if(s.kind==='close')el.setAttribute('data-prog','');
- el.innerHTML=T[s.kind](s);root.appendChild(el);
+ el.innerHTML=lite(T[s.kind](s));root.appendChild(el);
  var r={};[].slice.call(el.querySelectorAll('[data-r]')).forEach(function(n){r[n.getAttribute('data-r')]=n});
  var a=D.createElement('a');a.href='#'+s.id;a.setAttribute('aria-label',pad(i+1,2)+' '+(s.pager||''));a.setAttribute('data-tip',pad(i+1,2)+' · '+(s.pager||''));pager.appendChild(a);
  SC.push({s:s,el:el,r:r,dot:a,p:-1,i:i});
@@ -217,10 +226,12 @@ SC.forEach(function(c){var reel=[].slice.call(c.el.querySelectorAll('[data-reel]
 SC.forEach(function(c){c.vids=[].slice.call(c.el.querySelectorAll('video'))});
 SC.forEach(function(c){c.vids.forEach(function(v){if(!v.loop)v.addEventListener('ended',function(){c.el.classList.add('held')})})});
 function playVis(c){if(!c.vids||!c.vids.length)return;c.vids.forEach(function(v){
+ /* LITE: only the scene on screen holds a video; leaving it removes the src so the decoder and its buffers are freed */
+ if(LITE){if(c.vis&&!v.getAttribute('src')){v.preload='auto';v.src=v.getAttribute('data-src')}else if(!c.vis&&v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load();return}}
  if(c.vis&&!RM){if(!v.loop&&(v.ended||c.el.classList.contains('held'))&&!c.wasVis){c.el.classList.remove('held');try{v.currentTime=0}catch(e){}}if(v.paused&&!v.ended){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}}
  else if(!v.paused)v.pause()});c.wasVis=c.vis}
 /* decode the next scene's images ahead, so its crossfade never waits on a decode */
-function warm(c){if(!c||c.warm)return;c.warm=true;[].slice.call(c.el.querySelectorAll('img')).forEach(function(im){if(im.decode)im.decode().catch(function(){})});c.vids.forEach(function(v){if(v.readyState<2){v.preload='auto';v.load()}})}
+function warm(c){if(!c||c.warm)return;c.warm=true;if(LITE)[].slice.call(c.el.querySelectorAll('img[data-src]')).forEach(function(im){if(!im.getAttribute('src'))im.src=im.getAttribute('data-src')});[].slice.call(c.el.querySelectorAll('img')).forEach(function(im){if(im.decode)im.decode().catch(function(){})});if(!LITE)c.vids.forEach(function(v){if(v.readyState<2){v.preload='auto';v.load()}})}
 
 /* ---------- loop ---------- */
 var bar=D.querySelector('[data-prog-bar]'),nowN=D.querySelector('[data-now-n]'),nowT=D.querySelector('[data-now-t]'),keys=D.querySelector('[data-keys]'),cur=-1,dirty=true;
@@ -239,7 +250,7 @@ function frame(){var vh=W.innerHeight,y=W.scrollY,mid=y+vh*.5,act=0;
   if(RM)p=1;
   if(mid>=top)act=i;
   if(p!==c.p||c.vis!==vis||dirty){if(c.vis!==vis){c.vis=vis;playVis(c)}c.p=p;c.vis=vis;c.el.style.setProperty('--p',p.toFixed(4));CH[c.s.kind](c,p,vis||RM)}});
- if(act!==cur){cur=act;warm(SC[act]);warm(SC[act+1]);SC.forEach(function(c,i){c.act=i===act;c.dot.classList.toggle('on',i===act)});nowN.textContent=pad(act+1,2);nowT.textContent=SC[act].s.pager||'';readout(SC[act])}
+ if(act!==cur){cur=act;if(LITE){warm(SC[act-1]);SC.forEach(function(c,i){if(c.warm&&Math.abs(i-act)>1){c.warm=false;[].slice.call(c.el.querySelectorAll('img[data-src]')).forEach(function(im){im.removeAttribute('src')})}})}warm(SC[act]);warm(SC[act+1]);SC.forEach(function(c,i){c.act=i===act;c.dot.classList.toggle('on',i===act)});nowN.textContent=pad(act+1,2);nowT.textContent=SC[act].s.pager||'';readout(SC[act])}
  var max=D.documentElement.scrollHeight-vh;bar.style.transform='scaleX('+(max>0?y/max:0).toFixed(4)+')';
  keys.classList.toggle('off',y>vh*.4);dirty=false;requestAnimationFrame(frame)}
 SC[0].boot=PDF;setTimeout(function(){SC[0].boot=true;dirty=true},PDF?0:350);

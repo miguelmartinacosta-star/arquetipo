@@ -1,4 +1,6 @@
-/* web-deck copy: patched 2026-12-10 so [data-ko] elements are also keep-out zones for the overlay (no other change).
+/* web-deck copy, patched 2026-12-11 (mobile-safe): with window.DECK_LITE (phones, touch) the WebGL context is created when the section
+   comes on screen and released when it leaves (WEBGL_lose_context + a fresh canvas). Desktop: no change.
+   Patched 2026-12-10 so [data-ko] elements are also keep-out zones for the overlay (no other change).
    Home · the eye of the storm — the background of the home scene «Look around. The storm has returned…».
    Ported from the StormEye page scene (_eye/anim-eye.js). Raw WebGL (GLSL ES 1.00, WebGL2 or WebGL1). No libraries.
    Driven by the section's own scroll progress, anchored to its five text steps (each step's centre = one point of the story):
@@ -14,7 +16,7 @@
 'use strict';
 var M=document.querySelector('[data-eos]');if(!M)return;
 var S=M.closest('[data-prog]')||M.closest('section');if(!S)return;
-var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,MOB=matchMedia('(max-width: 767px)').matches;
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,MOB=matchMedia('(max-width: 767px)').matches,LITE=!!window.DECK_LITE;
 var CSS=getComputedStyle(document.documentElement);
 function tok(n,f){var v=(CSS.getPropertyValue(n)||'').trim();return v||f}
 function hex(h){h=h.replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');var n=parseInt(h,16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
@@ -34,9 +36,9 @@ cv=document.createElement('canvas');cv.className='eos-gl';ov=document.createElem
 HUD=document.createElement('div');HUD.className='eos-hud';
 HUD.innerHTML='<span class="eos-hk">Eye of the storm</span><span class="eos-hr"><span>Sources</span><b>11</b></span><span class="eos-hr"><span>Detections</span><b data-eos-n>00</b></span>';
 M.appendChild(HUD);numEl=HUD.querySelector('[data-eos-n]');
-try{var o={antialias:false,alpha:false,depth:false,stencil:false,premultipliedAlpha:false,powerPreference:'high-performance'};
- gl=cv.getContext('webgl2',o)||cv.getContext('webgl',o)||cv.getContext('experimental-webgl',o)}catch(e){gl=null}
-if(!gl){fallback();return}
+function ctxGL(){try{var o={antialias:false,alpha:false,depth:false,stencil:false,premultipliedAlpha:false,powerPreference:'high-performance'};
+ gl=cv.getContext('webgl2',o)||cv.getContext('webgl',o)||cv.getContext('experimental-webgl',o)}catch(e){gl=null}}
+if(!LITE){ctxGL();if(!gl){fallback();return}}
 
 /* ---------- math ---------- */
 function clamp(x,a,b){return x<a?a:x>b?b:x}
@@ -148,8 +150,9 @@ function bindAttr(P,buf,lay,stride){gl.useProgram(P.p);gl.bindBuffer(gl.ARRAY_BU
  lay.forEach(function(a){var l=gl.getAttribLocation(P.p,a[0]);if(l<0)return;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,a[1],gl.FLOAT,false,stride*4,a[2]*4);on.push(l)});return on}
 function unbind(on){on.forEach(function(l){gl.disableVertexAttribArray(l)})}
 var LAY=[['aA',4,0],['aB',4,4],['aTl',1,8]];
+var BB=null;
 function initGL(){
- var B=build();
+ var B=BB||(BB=build());
  P1=Prog(VS_STORM,FS_PT);P2=Prog(VS_STORM,FS_LN);P3=Prog(VS_MAP,FS_PT);
  function mk(F){var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,F,gl.STATIC_DRAW);return b}
  bPt=mk(B.F);nPt=B.F.length/9;bLn=mk(B.L);nLn=B.L.length/9;bMap=mk(B.M);nMap=B.M.length/4;
@@ -307,13 +310,17 @@ function target(){var r=S.getBoundingClientRect(),L=S.offsetHeight-innerHeight;r
 function frame(now){raf=0;if(!vis)return;var gap=last?(now-last)/1000:.016;if(gap<0)gap=1;var dt=Math.min(.05,gap);last=now;T+=dt;
  var tg=target();P=gap>.25?tg:P+(tg-P)*(1-Math.exp(-dt*4.2));if(Math.abs(tg-P)<1e-4)P=tg;
  draw(story(P),T,dt);raf=requestAnimationFrame(frame)}
-function start(){if(!built){try{initGL();anchors()}catch(e){console.error('[eye-anim]',e);fallback();return}}resize();
+function start(){if(LITE&&!gl){ctxGL();if(!gl){fallback();return}built=false}if(!built){try{initGL();anchors()}catch(e){console.error('[eye-anim]',e);fallback();return}}resize();
  if(!raf){last=0;P=target();raf=requestAnimationFrame(frame)}}
 
-cv.addEventListener('webglcontextlost',function(e){e.preventDefault();fallback()});
+function onLost(e){e.preventDefault();if(e.target===cv)fallback()}
+cv.addEventListener('webglcontextlost',onLost);
+/* LITE: hand the context back while the section is off screen; start() rebuilds on the fresh canvas */
+function release(){if(!gl||M.classList.contains('eos--static'))return;if(raf){cancelAnimationFrame(raf);raf=0}var x=gl.getExtension('WEBGL_lose_context'),old=cv,nc=document.createElement('canvas');
+ nc.className='eos-gl';nc.addEventListener('webglcontextlost',onLost);old.parentNode.replaceChild(nc,old);cv=nc;gl=null;built=false;W=0;if(x)x.loseContext();old.width=old.height=1}
 var rt=0;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(!built||M.classList.contains('eos--static'))return;anchors();if(resize()&&!vis)draw(story(P),T,0)},120)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(built)anchors()});
 if('IntersectionObserver' in window){
- new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting;if(vis)start()})},{rootMargin:'120px 0px'}).observe(S)
+ new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting;if(vis)start();else if(LITE)release()})},{rootMargin:'120px 0px'}).observe(S)
 }else{vis=true;start()}
 })();

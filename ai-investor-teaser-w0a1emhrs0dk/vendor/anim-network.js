@@ -1,4 +1,6 @@
-/* web-deck copy (2026-12-11), patched: data-snet-from="0.3" starts the scroll build part-way (nodes and perimeters already lit on load, so the cover reads as the network); scroll then builds the rest. No other change.
+/* web-deck copy (2026-12-11), patched (mobile-safe, 11-Dec): with window.DECK_LITE (phones, touch) the WebGL context is created when the
+   cover comes on screen and released when it leaves (WEBGL_lose_context + a fresh canvas), so it never sits alive behind the other scenes. Desktop: no change.
+   Earlier patch: data-snet-from="0.3" starts the scroll build part-way (nodes and perimeters already lit on load, so the cover reads as the network); scroll then builds the rest. No other change.
   Storm Network — pinned, scroll-driven WebGL scene for network.html.
    Europe as a dense land point cloud (hand-traced outline, Lambert azimuthal equal-area),
    four beats: nodes light · sovereignty perimeters · links (fiber / satellite / radio) growing as arcs with a travelling front · growth.
@@ -14,7 +16,7 @@ var BL=[].slice.call(root.querySelectorAll('[data-snet-b]'));
 var elN=root.querySelector('[data-c=n]'),elL=root.querySelector('[data-c=l]'),elM=root.querySelector('[data-c=m]');
 var elI=root.querySelector('[data-snet-i]'),elBar=root.querySelector('[data-snet-bar]'),elXY=root.querySelector('[data-snet-xy]');
 var DBG=W.snetDebug={lock:null};
-var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,LITE=!!W.DECK_LITE;
 var MOB=W.innerWidth<768;
 
 /* ---------- tokens ---------- */
@@ -168,7 +170,8 @@ function proj(x,y,z,o){var m=VP,cx=m[0]*x+m[4]*y+m[8]*z+m[12],cy=m[1]*x+m[5]*y+m
 
 /* ---------- GL ---------- */
 var gl=null,isGL2=false;
-try{gl=cvGL.getContext('webgl2',{antialias:false,alpha:false,premultipliedAlpha:false,powerPreference:'high-performance'});if(gl)isGL2=true;else gl=cvGL.getContext('webgl',{antialias:false,alpha:false})||cvGL.getContext('experimental-webgl')}catch(e){gl=null}
+function glCtx(){try{gl=cvGL.getContext('webgl2',{antialias:false,alpha:false,premultipliedAlpha:false,powerPreference:'high-performance'});if(gl)isGL2=true;else gl=cvGL.getContext('webgl',{antialias:false,alpha:false})||cvGL.getContext('experimental-webgl')}catch(e){gl=null}}
+if(!LITE)glCtx();
 var LANDV=buildLand();
 
 var VS_LAND=['precision highp float;attribute vec3 aP;attribute float aA;attribute float aR;',
@@ -190,17 +193,18 @@ var FS_SPR=['precision mediump float;varying vec4 vC;varying float vS;',
 function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
 function prog(v,f){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p}
 var PL,PS,UL={},US={},bLand,bSpr,SPR=new Float32Array(8*6000),NSPR=0,UN=new Float32Array(96*4);
-if(gl){try{
+function glBuild(){if(gl){try{
  PL=prog(VS_LAND,FS_LAND);PS=prog(VS_SPR,FS_SPR);
  ['uVP','uPx','uSz','uT','uGlow','uLand','uN','uNN','uInk','uSig','uDpr'].forEach(function(n){UL[n]=gl.getUniformLocation(PL,n)});
  ['uVP','uDpr','uRef'].forEach(function(n){US[n]=gl.getUniformLocation(PS,n)});
  bLand=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bLand);gl.bufferData(gl.ARRAY_BUFFER,LANDV,gl.STATIC_DRAW);
  bSpr=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bSpr);gl.bufferData(gl.ARRAY_BUFFER,SPR.byteLength,gl.DYNAMIC_DRAW);
-}catch(e){if(W.console)console.warn('[snet] WebGL init failed',e);gl=null}}
+}catch(e){if(W.console)console.warn('[snet] WebGL init failed',e);gl=null}}}
+glBuild();
 var ctx=cvOV.getContext('2d');
 
 /* ---------- mode ---------- */
-var STATIC=RM||!gl;
+var STATIC=RM||(!gl&&!LITE);
 root.classList.add(STATIC?'is-static':'is-pin');
 
 var KO=[],CT=root.querySelector('.snet-ct'),HU=root.querySelector('.snet-hud');
@@ -364,8 +368,10 @@ function drawLand2D(g,glow){var n=LANDV.length/5;for(var i=0;i<n;i++){var o=i*5;
 
 /* ---------- lifecycle ---------- */
 resize();
-function start(){if(running)return;running=true;last=0;if(!raf)raf=requestAnimationFrame(frame)}
-function stop(){running=false;if(raf){cancelAnimationFrame(raf);raf=0}}
+function start(){if(running)return;if(LITE&&!gl){glCtx();glBuild();if(gl)gl.viewport(0,0,cvGL.width,cvGL.height)}running=true;last=0;if(!raf)raf=requestAnimationFrame(frame)}
+function stop(){running=false;if(raf){cancelAnimationFrame(raf);raf=0}if(LITE&&gl&&!STATIC)release()}
+/* LITE: hand the context back; a fresh canvas takes the old one's place and start() builds on it */
+function release(){var x=gl.getExtension('WEBGL_lose_context'),old=cvGL,nc=old.cloneNode(false);nc.width=old.width;nc.height=old.height;old.parentNode.replaceChild(nc,old);cvGL=nc;gl=null;if(x)x.loseContext();old.width=old.height=1}
 if(STATIC){
  /* one still frame at the end state */
  var drawStill=function(){running=true;last=0;T=12;render(.016);running=false};
