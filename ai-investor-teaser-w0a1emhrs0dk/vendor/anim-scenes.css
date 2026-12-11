@@ -1,0 +1,43 @@
+/* Scenes — live WebGL backgrounds (anim-scenes.js). The box takes the place of the old img/video:
+   same size and the same veil/caption layering above it. Tokens from s.css. */
+.scn{position:relative;display:block;width:100%;height:100%;overflow:hidden;background:var(--bg-0)}
+.scn.m{filter:none!important}
+.scn-gl,.scn-ov,.scn-poster{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scn-poster{object-fit:cover}
+/* house HUD: mono read-out in cobalt corner brackets, hex key, at most one small counter (decorative, aria-hidden with the box) */
+.scn-hud{position:absolute;z-index:2;display:flex;flex-direction:column;gap:7px;min-width:168px;padding:11px 13px;font:400 11px var(--sig);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-dim);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;
+ --bk:var(--signal-b);background:
+  linear-gradient(var(--bk),var(--bk)) 0 0/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 0 0/1px 10px no-repeat,
+  linear-gradient(var(--bk),var(--bk)) 100% 0/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 100% 0/1px 10px no-repeat,
+  linear-gradient(var(--bk),var(--bk)) 0 100%/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 0 100%/1px 10px no-repeat,
+  linear-gradient(var(--bk),var(--bk)) 100% 100%/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 100% 100%/1px 10px no-repeat,
+  rgba(7,14,22,.42)}
+.scn-hud--tr{top:calc(var(--navh) + 44px);right:var(--gut)}
+.scn-hud--br{bottom:clamp(44px,10vh,104px);right:var(--gut)}
+.scn-hud b{font-weight:400;font-size:13px;letter-spacing:.08em;color:var(--ink)}
+.scn-k{display:flex;align-items:center;gap:10px}
+.scn-k::before{content:"";flex:none;width:8px;height:9px;background:var(--signal-b);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.scn-sub{color:var(--muted);letter-spacing:.14em}
+.scn-row{display:flex;gap:18px;align-items:baseline;justify-content:space-between;color:var(--muted)}
+.scn-row b{min-width:6ch;text-align:right}
+.scn-bar{position:relative;width:120px;height:1px;background:var(--line-2);overflow:hidden}
+.scn-bar i{position:absolute;inset:0;background:var(--signal-b);transform-origin:left}
+/* framed box (no page text over it): read-out tucked into its corner */
+.scn--box .scn-hud{font-size:10px;gap:5px;min-width:0;padding:9px 11px}
+.scn--box .scn-hud--tr{top:16px;right:16px}
+.scn--box .scn-hud--br{bottom:16px;right:16px}
+.scn--box .scn-hud b{font-size:12px}
+/* no WebGL and no poster: a quiet dot field stands in */
+.scn--nogl{background:radial-gradient(circle,rgba(234,241,247,.2) 1px,transparent 1.6px) 0 0/10px 10px,var(--bg-0);
+ -webkit-mask:radial-gradient(70% 70% at 60% 50%,#000 30%,transparent 100%);mask:radial-gradient(70% 70% at 60% 50%,#000 30%,transparent 100%)}
+/* placement: the deployment page shows it as a framed 16:9 film, like the video it replaces */
+.msec-m>.scn{height:auto;aspect-ratio:16/9;border-radius:var(--r);box-shadow:0 0 0 1px var(--pline),0 24px 48px -28px rgba(12,26,40,.45)}
+@media(max-width:767px){
+ .scn-hud{font-size:9.5px;letter-spacing:.16em;gap:4px;min-width:0;padding:8px 10px}
+ .scn-hud--tr{top:calc(var(--navh) + 48px);right:16px}
+ .scn-hud--br{right:16px;bottom:24px}
+ .scn-hud b{font-size:11px}
+ .scn-bar{width:64px}
+ .scn--box .scn-hud--tr{top:10px;right:10px}
+ .scn--box .scn-hud--br{bottom:10px;right:10px}
+}

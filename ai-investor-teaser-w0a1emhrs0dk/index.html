@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stormbringer · Artificial Operational Intelligence · For investors</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05080e">
+<link rel="icon" type="image/png" sizes="64x64" href="media/logo/favicon-64.png">
+<!-- The only network dependency: the house fonts, as web v2 loads them. Offline, the deck falls back to system fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="vendor/anim-scenes.css">
+<link rel="stylesheet" href="vendor/anim-eye.css">
+<link rel="stylesheet" href="vendor/anim-network.css">
+<link rel="stylesheet" href="deck.css?v=12">
+</head>
+<body>
+<header class="bar" aria-label="Deck">
+  <a class="bar-logo" href="#what-we-are" data-go="0"><img src="media/logo/logo-sb.svg" alt="Stormbringer"></a>
+  <div class="bar-now" aria-live="polite"><b data-now-n>01</b><span data-now-t></span></div>
+</header>
+<div class="prog" aria-hidden="true"><i data-prog-bar></i></div>
+<nav class="pager" data-pager aria-label="Scenes"></nav>
+<main id="deck" data-deck></main>
+<div class="ro" data-ro aria-live="polite"><span class="ro-g"><span class="ro-k" data-ro-k1></span><span class="ro-v" data-ro-v1></span></span><span class="ro-sep" aria-hidden="true"></span><span class="ro-g ro-g2"><span class="ro-k" data-ro-k2></span><span class="ro-v" data-ro-v2></span></span></div>
+<div class="keys" data-keys aria-hidden="true"></div>
+
+<!-- Copy: swap content.js for another language file (same shape). -->
+<!-- Variant: «For investors». investors.html and index.html differ only in this line (and the title). -->
+<script>window.DECK_VARIANT='investors'</script>
+<script src="content.js?v=12"></script>
+<script src="deck.js?v=12"></script>
+<!-- House WebGL scenes, copied from web v2 (patches marked in each file's header). They mount on the DOM deck.js has just built. -->
+<script src="vendor/anim-network.js"></script>
+<script src="vendor/anim-scenes.js"></script>
+<script src="vendor/anim-eye.js"></script>
+</body>
+</html>

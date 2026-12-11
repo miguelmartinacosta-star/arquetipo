@@ -1,0 +1,77 @@
+/* Storm Network — pinned WebGL scene (network.html). Tokens from s.css. */
+.snet{position:relative;background:var(--bg-0)}
+.snet-stage{display:none}
+/* default (no JS): the four blocks stacked, as before */
+.snet-panel{padding:10vh var(--gut);display:flex;flex-direction:column;gap:14vh;max-width:var(--maxw);margin:0 auto}
+.snet-b .h2{margin:0;max-width:18ch;text-align:left;margin-inline:0}
+.snet-b .body{margin:18px 0 0;max-width:40ch;text-align:left}
+
+/* pinned mode */
+.snet.is-pin{height:400vh}
+.snet.is-pin .snet-pin{position:sticky;top:0;height:100vh;overflow:hidden}
+.snet.is-pin .snet-stage,.snet.is-static .snet-stage{display:block;position:absolute;inset:0}
+.snet-gl,.snet-ov{position:absolute;inset:0;width:100%;height:100%;display:block}
+.snet-veil{position:absolute;inset:0;pointer-events:none;
+ background:
+  linear-gradient(180deg,var(--bg-0) 0,rgba(7,14,22,0) 18%),
+  linear-gradient(0deg,rgba(7,14,22,.94) 0,rgba(7,14,22,.55) 22%,rgba(7,14,22,0) 46%),
+  linear-gradient(90deg,rgba(7,14,22,.62) 0,rgba(7,14,22,0) 44%),
+  radial-gradient(120% 90% at 60% 45%,rgba(7,14,22,0) 55%,rgba(7,14,22,.75) 100%)}
+.snet.is-pin .snet-panel{position:absolute;z-index:3;left:var(--gut);bottom:clamp(44px,10vh,104px);width:min(600px,46vw);height:0;padding:0;margin:0;display:block}
+.snet.is-pin .snet-b{position:absolute;left:0;right:0;bottom:0;opacity:0;transform:translate3d(0,18px,0);filter:blur(6px);pointer-events:none}
+.snet.is-pin.ready .snet-b{transition:opacity .7s var(--e),transform 1s var(--e),filter .7s var(--e)}
+.snet.is-pin .snet-b.on{opacity:1;transform:none;filter:none;pointer-events:auto}
+.snet.is-pin .snet-b .h2{font-size:clamp(34px,3.6vw,60px);line-height:1.02}
+.snet.is-pin .snet-b .body{font-size:clamp(17px,1.25vw,20px);line-height:1.55;max-width:38ch;color:var(--ink-dim)}
+
+/* HUD — house language: mono read-outs in cobalt corner brackets, hex key, one small counter (no headline numeral) */
+.snet-hud{position:absolute;z-index:3;left:var(--gut);top:calc(var(--navh) + 44px);display:flex;align-items:center;gap:18px;padding:11px 14px;font:400 11px var(--sig);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
+ --bk:var(--signal-b);background:
+  linear-gradient(var(--bk),var(--bk)) 0 0/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 0 0/1px 10px no-repeat,
+  linear-gradient(var(--bk),var(--bk)) 100% 0/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 100% 0/1px 10px no-repeat,
+  linear-gradient(var(--bk),var(--bk)) 0 100%/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 0 100%/1px 10px no-repeat,
+  linear-gradient(var(--bk),var(--bk)) 100% 100%/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 100% 100%/1px 10px no-repeat,
+  rgba(7,14,22,.42)}
+.snet-hud-k{display:flex;align-items:center;gap:10px;color:var(--ink-dim)}
+.snet-hud-k::before{content:"";flex:none;width:8px;height:9px;background:var(--signal-b);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.snet-hud-i b{font-weight:400;color:var(--ink)}
+.snet-hud-bar{position:relative;width:120px;height:1px;background:var(--line-2);overflow:hidden}
+.snet-hud-bar i{position:absolute;inset:0;background:var(--signal-b);transform-origin:left;transform:scaleX(0)}
+.snet-hud-c{color:var(--muted);letter-spacing:.14em}
+.snet-ct{position:absolute;z-index:3;right:var(--gut);top:calc(var(--navh) + 44px);display:flex;flex-direction:column;gap:7px;min-width:200px;padding:11px 14px;font-family:var(--sig);text-transform:uppercase;font-variant-numeric:tabular-nums;white-space:nowrap;
+ --bk:var(--signal-b);background:
+  linear-gradient(var(--bk),var(--bk)) 0 0/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 0 0/1px 10px no-repeat,
+  linear-gradient(var(--bk),var(--bk)) 100% 0/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 100% 0/1px 10px no-repeat,
+  linear-gradient(var(--bk),var(--bk)) 0 100%/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 0 100%/1px 10px no-repeat,
+  linear-gradient(var(--bk),var(--bk)) 100% 100%/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 100% 100%/1px 10px no-repeat,
+  rgba(7,14,22,.42)}
+.snet-ct-r{display:flex;gap:18px;align-items:baseline;justify-content:space-between;font-size:11px;letter-spacing:.2em;color:var(--muted)}
+.snet-ct-r b{font-weight:400;font-size:12.5px;letter-spacing:.08em;color:var(--ink);min-width:3ch;text-align:right}
+/* the one counter: a small row like the others, separated by a hairline */
+.snet-ct-big{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:18px;margin-top:2px;padding-top:8px;border-top:1px solid var(--line-2)}
+.snet-ct-big b{font-weight:400;font-size:12.5px;letter-spacing:.08em;color:var(--ink)}
+.snet-ct-big span{font-size:11px;letter-spacing:.2em;color:var(--muted)}
+
+/* static mode — reduced motion or no WebGL: one still frame, the four blocks stacked below */
+.snet.is-static .snet-pin{position:relative}
+.snet.is-static .snet-stage{position:relative;height:min(82vh,820px)}
+.snet.is-static .snet-hud-bar,.snet.is-static .snet-hud-i{display:none}
+
+@media(max-width:767px){
+ .snet.is-pin{height:360vh}
+ .snet-veil{background:
+  linear-gradient(180deg,var(--bg-0) 0,rgba(7,14,22,0) 20%),
+  linear-gradient(0deg,rgba(7,14,22,.97) 0,rgba(7,14,22,.9) 30%,rgba(7,14,22,0) 58%)}
+ .snet.is-pin .snet-panel{left:16px;right:16px;width:auto;bottom:28px}
+ .snet.is-pin .snet-b .h2{font-size:clamp(28px,8.4vw,40px)}
+ .snet.is-pin .snet-b .body{font-size:16px;max-width:none}
+ .snet-hud{left:16px;top:calc(var(--navh) + 26px);gap:10px;padding:8px 10px;font-size:9.5px;letter-spacing:.16em}
+ .snet-hud-bar{width:56px}.snet-hud-c{display:none}
+ .snet-ct{right:16px;top:calc(var(--navh) + 72px);gap:4px;min-width:0;padding:8px 10px}
+ .snet-ct-r{font-size:9.5px;gap:10px;letter-spacing:.16em}.snet-ct-r b{font-size:11px}
+ .snet-ct-big{gap:10px;margin-top:0;padding-top:4px}
+ .snet-ct-big b{font-size:11px}.snet-ct-big span{font-size:9.5px;letter-spacing:.16em}
+ .snet-panel{padding:8vh 16px;gap:9vh}
+ .snet.is-static .snet-stage{height:70vh}
+ .snet.is-static .snet-ct{top:auto;bottom:24px}
+}

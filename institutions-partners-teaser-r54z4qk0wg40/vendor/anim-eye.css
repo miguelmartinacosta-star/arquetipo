@@ -1,0 +1,29 @@
+/* Home · the eye of the storm (anim-eye.js) — live WebGL background of the home scene «Look around…».
+   Mounted as .scene-bg .m: the scene-veil and the text steps sit above it, as they did over the video. Tokens from s.css. */
+.eos{position:relative;display:block;width:100%;height:100%;overflow:hidden;background:var(--bg-0)}
+.scene-bg .eos.m{transform:none;filter:none}
+.eos-gl,.eos-ov,.eos-poster{position:absolute;inset:0;width:100%;height:100%;display:block}
+.eos-poster{object-fit:cover}
+/* house HUD: mono read-out in cobalt corner brackets, hex key, one small counter (decorative; steps aside while a text step crosses it) */
+.eos-hud{position:absolute;z-index:2;top:calc(var(--navh) + 44px);right:var(--gut);display:flex;flex-direction:column;gap:7px;min-width:168px;padding:11px 13px;
+ font:400 11px var(--sig);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;
+ transition:opacity .45s var(--e);
+ --bk:var(--signal-b);background:
+  linear-gradient(var(--bk),var(--bk)) 0 0/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 0 0/1px 10px no-repeat,
+  linear-gradient(var(--bk),var(--bk)) 100% 0/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 100% 0/1px 10px no-repeat,
+  linear-gradient(var(--bk),var(--bk)) 0 100%/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 0 100%/1px 10px no-repeat,
+  linear-gradient(var(--bk),var(--bk)) 100% 100%/10px 1px no-repeat,linear-gradient(var(--bk),var(--bk)) 100% 100%/1px 10px no-repeat,
+  rgba(7,14,22,.42)}
+.eos-hud--off{opacity:0}
+.eos-hk{display:flex;align-items:center;gap:10px;color:var(--ink-dim)}
+.eos-hk::before{content:"";flex:none;width:8px;height:9px;background:var(--signal-b);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.eos-hr{display:flex;align-items:baseline;justify-content:space-between;gap:18px}
+.eos-hr b{font-weight:400;font-size:12.5px;letter-spacing:.08em;color:var(--ink)}
+/* static (reduced motion / no WebGL): the poster; without one, a quiet dot field */
+.eos--static .eos-gl,.eos--static .eos-ov,.eos--static .eos-hud{display:none}
+.eos--nogl{background:radial-gradient(circle,rgba(234,241,247,.2) 1px,transparent 1.6px) 0 0/10px 10px,var(--bg-0);
+ -webkit-mask:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent 100%);mask:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent 100%)}
+@media(max-width:767px){
+ .eos-hud{top:calc(var(--navh) + 26px);right:16px;min-width:0;gap:4px;padding:8px 10px;font-size:9.5px;letter-spacing:.16em}
+ .eos-hr{gap:12px}.eos-hr b{font-size:11px}
+}
