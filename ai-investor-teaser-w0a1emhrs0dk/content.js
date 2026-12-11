@@ -3,7 +3,7 @@ window.DECK = {
  "meta": {
   "lang": "en",
   "title": "Stormbringer · Artificial Operational Intelligence",
-  "logo": "media/logo/logo-sb.svg",
+  "logo": "media/logo/logo-mono-white.svg",
   "footer": "Stormbringer AI",
   "hint": [
    "Scroll, or",
@@ -27,7 +27,7 @@ window.DECK = {
    "vh": 300,
    "pager": "Stormbringer",
    "name": "STORMBRINGER",
-   "nameLogo": "media/logo/logo-sb.svg",
+   "nameLogo": "media/logo/logo-mono-white.svg",
    "title": "Artificial Operational Intelligence",
    "line": "AI that understands the operation it works in — and belongs to whoever answers for it."
   },
