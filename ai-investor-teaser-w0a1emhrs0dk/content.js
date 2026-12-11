@@ -537,9 +537,10 @@ window.DECK = {
     {
      "when": "Q1 2027",
      "what": "Strategic round",
-     "big": "€3–4M",
+     "big": "€4M",
      "txt": [
-      "at €25M pre-money.",
+      "at €25M pre-money,",
+      "or convertible with a €25M cap.",
       "Strategic partners join."
      ]
     },
@@ -547,8 +548,8 @@ window.DECK = {
      "when": "March 2027",
      "what": "Proof",
      "txt": [
-      "First public proof of our AI.",
-      "Three more customers targeted."
+      "First public benchmark of our AI.",
+      "Our scientific position paper, published."
      ]
     },
     {
@@ -574,45 +575,45 @@ window.DECK = {
      "k": "Commercial",
      "items": [
       [
-       "1",
-       "pilot under way with a national security force"
+       "Pilot",
+       "under way with a national security force"
       ],
       [
-       "1",
-       "proof of concept under way with a geoscience company"
+       "Proof of concept",
+       "under way"
       ],
       [
-       "1",
-       "letter of interest from a navy"
+       "Integrators",
+       "agreements signed with several"
       ],
       [
-       "1",
-       "MoU with a global IT services integrator"
+       "Contracts",
+       "several in negotiation"
       ],
       [
-       "1",
-       "European energy utility in first talks"
+       "Industry",
+       "strong interest across sectors"
       ]
      ]
     },
     {
-     "k": "What we have",
+     "k": "Use of funds",
      "items": [
       [
-       "12",
-       "people"
+       "Close",
+       "our pilots and commercial agreements"
       ],
       [
-       "≤ €500k",
-       "from our venture studio until the round"
+       "Hardware",
+       "and the resources needed to deliver them"
       ],
       [
-       "0",
-       "prior dilutive rounds"
+       "Grow",
+       "with strategic partners across sectors"
       ],
       [
-       "[MIKE: €…]",
-       "capital invested to date"
+       "Traction",
+       "in each new sector we enter"
       ]
      ]
     },
@@ -624,8 +625,8 @@ window.DECK = {
        "strategic — not only capital"
       ],
       [
-       "€3–4M",
-       "Q1 2027 · at €25M pre-money"
+       "€4M",
+       "Q1 2027 · €25M pre-money or convertible, €25M cap"
       ],
       [
        "€100–150M",
