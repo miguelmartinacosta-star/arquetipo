@@ -651,6 +651,6 @@ window.DECK = {
   "title": "Let's talk.",
   "email": "contact@stormbringer.ai",
   "line": "See through the storm of data.",
-  "poster": "media/poster/forge-channel.jpg"
+  "poster": "print/assets/close-eye.jpg"
  }
 };
