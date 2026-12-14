@@ -553,6 +553,14 @@ window.DECK = {
      ]
     },
     {
+     "when": "Jun–Sep 2027",
+     "what": "First contracts",
+     "txt": [
+      "First contracts signed.",
+      "We start monetising."
+     ]
+    },
+    {
      "when": "End 2027",
      "what": "Public-private round",
      "big": "€100–150M",
@@ -572,7 +580,7 @@ window.DECK = {
    "title": "Where we stand.",
    "cols": [
     {
-     "k": "Commercial",
+     "k": "Commercial*",
      "items": [
       [
        "Pilot",
@@ -597,7 +605,7 @@ window.DECK = {
      ]
     },
     {
-     "k": "Use of funds",
+     "k": "Use of funds*",
      "items": [
       [
        "Close",
@@ -635,7 +643,7 @@ window.DECK = {
      ]
     }
    ],
-   "note": "As of December 2026."
+   "note": "As of December 2026.   * Details under NDA."
   }
  ],
  "close": {

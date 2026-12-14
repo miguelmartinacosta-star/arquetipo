@@ -316,12 +316,12 @@ a{color:inherit}
 .pt-line{position:absolute;left:var(--gut);right:calc(var(--gut) + 2vw);bottom:12vh}
 .pt-rail{position:absolute;left:0;right:0;top:6px;height:1px;background:var(--line-2)}
 .pt-rail b{position:absolute;inset:0;background:var(--signal-b);box-shadow:0 0 10px rgba(74,144,236,.7);transform-origin:left;transform:scaleX(var(--f,0))}
-.pt-line ol{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.4vw}
+.pt-line ol{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2vw}
 .pt-step{position:relative;padding-top:34px;min-width:0}
 .pt-dot{position:absolute;left:0;top:0;width:12px;height:13px;background:var(--signal-b);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .pt-when{display:block;color:var(--signal-b);font-size:12px}
 .pt-what{display:block;margin-top:1.2vh;font:600 clamp(17px,1.5vw,24px)/1.15 var(--display);color:var(--ink)}
-.pt-big{display:block;margin-top:1.4vh;font:700 clamp(30px,3.4vw,58px)/1 var(--display);letter-spacing:-.015em;color:var(--signal-b)}
+.pt-big{display:block;white-space:nowrap;margin-top:1.4vh;font:700 clamp(30px,3.4vw,58px)/1 var(--display);letter-spacing:-.015em;color:var(--signal-b)}
 .pt-txt{margin-top:1.2vh;font:300 clamp(14px,1.15vw,18px)/1.4 var(--sans);color:var(--ink-dim)}
 /* ================= 10 · investors only — where we stand ================= */
 .sc--stand .stage{display:flex;flex-direction:column;padding:calc(var(--navh) + 5vh) var(--gut) 8vh}
